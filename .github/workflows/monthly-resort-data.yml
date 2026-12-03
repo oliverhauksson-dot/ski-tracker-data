@@ -1,0 +1,63 @@
+# Rebuilds the resort data from OpenSkiData once a month and publishes it as a release.
+# The Ski Tracker app checks the newest release about once a week and downloads it on Wi-Fi.
+#
+# OpenSkiData asks for automated downloads at most once a day; this downloads once a month
+# (plus any time someone presses "Run workflow").
+
+name: Monthly resort data
+
+on:
+  schedule:
+    - cron: "17 4 2 * *"   # 04:17 UTC on the 2nd of every month
+  workflow_dispatch: {}     # the "Run workflow" button, for a refresh by hand
+
+permissions:
+  contents: write           # to publish the release and record it in latest.json
+
+concurrency:
+  group: resort-data
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pick the release name
+        id: tag
+        run: echo "tag=data-$(date -u +%Y-%m-%d-%H%M)" >> "$GITHUB_OUTPUT"
+
+      - name: Install zsh (the download script uses it)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq zsh
+
+      - name: Download OpenSkiData (about 1 GB)
+        run: zsh ResortData/download.sh --all
+
+      - name: Build resorts.json and pistes.pack
+        run: |
+          mkdir -p out
+          python3 ResortData/build_index.py --output out/resorts.json
+          python3 ResortData/build_pistes.py --index out/resorts.json --output out/pistes.pack
+
+      - name: Check the data and write manifest.json
+        run: python3 ResortData/make_manifest.py out "${{ steps.tag.outputs.tag }}"
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ steps.tag.outputs.tag }}" out/resorts.json out/pistes.pack out/manifest.json \
+            --title "Resort data ${{ steps.tag.outputs.tag }}" --notes-file out/NOTES.md --latest
+
+      # GitHub switches off monthly jobs in repositories without changes for 60 days;
+      # this small commit each month keeps it running, and shows the history.
+      - name: Record it in latest.json
+        run: |
+          cp out/manifest.json latest.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add latest.json
+          git commit -m "Resort data ${{ steps.tag.outputs.tag }}"
+          git push
