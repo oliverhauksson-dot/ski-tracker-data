@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "dataDate": "2026-12-02T01:00:00.000Z",
+  "tag": "data-2026-12-03-2005",
+  "resorts": 4295,
+  "pisteMaps": 4295,
+  "license": "ODbL-1.0",
+  "attribution": "Data from OpenSkiData / OpenSkiMap.org, © OpenStreetMap contributors (ODbL), Skimap.org, Who's On First, © Mapterhorn",
+  "files": [
+    {
+      "name": "resorts.json",
+      "size": 1663485,
+      "sha256": "471b61966320d373460e4db868eb54bee3303b459c5cce94e382b742f96f3df8"
+    },
+    {
+      "name": "pistes.pack",
+      "size": 8185793,
+      "sha256": "e4604ee21b49b97f2d0d0375cf6f148faed66234663ad6d77067fe5470999fa7"
+    }
+  ]
+}
