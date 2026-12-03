@@ -1,6 +1,6 @@
 # Ski resort data
 
-Every ski resort in the world with its pistes and lifts, as used by the Ski Tracker iPhone app.
+Every ski resort in the world with its pistes and lifts, as used by the Pisteday iPhone app.
 Rebuilt automatically on the 2nd of every month from [OpenSkiMap](https://openskimap.org)'s
 data, which comes from [OpenStreetMap](https://www.openstreetmap.org).
 

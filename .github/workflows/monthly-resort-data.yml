@@ -1,5 +1,5 @@
 # Rebuilds the resort data from OpenSkiData once a month and publishes it as a release.
-# The Ski Tracker app checks the newest release about once a week and downloads it on Wi-Fi.
+# The Pisteday app checks the newest release about once a week and downloads it on Wi-Fi.
 #
 # OpenSkiData asks for automated downloads at most once a day; this downloads once a month
 # (plus any time someone presses "Run workflow").
@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Pick the release name
         id: tag
